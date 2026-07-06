@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>失物列表 - 校园失物招领</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top">
+    <div class="container">
+        <a class="navbar-brand" href="../index.html"><i class="bi bi-search-heart"></i> 校园失物招领</a>
+        <div class="collapse navbar-collapse" id="navbarNav"><ul class="navbar-nav ms-auto"></ul></div>
+    </div>
+</nav>
+
+<div class="container py-4">
+    <div class="card mb-4">
+        <div class="card-body">
+            <form id="searchForm" class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">关键词搜索</label>
+                    <input type="text" class="form-control" id="keyword" placeholder="物品名称/描述">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">分类</label>
+                    <select class="form-select" id="categoryId">
+                        <option value="">全部</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">开始日期</label>
+                    <input type="date" class="form-control" id="startDate">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">结束日期</label>
+                    <input type="date" class="form-control" id="endDate">
+                </div>
+                <div class="col-md-1 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search"></i> 搜索</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-3" id="itemsList">
+        <div class="col-12 text-center py-5 text-muted">加载中...</div>
+    </div>
+    <div class="mt-4" id="pagination"></div>
+</div>
+
+<footer class="footer"><div class="container"><p class="mb-0">&copy; 2024 校园失物招领系统</p></div></footer>
+<div class="toast-container"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/page.js"></script>
+<script>
+let currentPage = 1;
+const pageSize = 12;
+
+document.addEventListener('DOMContentLoaded', function() {
+    initNavbar();
+    loadCategories();
+    loadItems();
+
+    const urlKeyword = getUrlParam('keyword');
+    if (urlKeyword) {
+        document.getElementById('keyword').value = urlKeyword;
+    }
+
+    document.getElementById('searchForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        currentPage = 1;
+        loadItems();
+    });
+});
+
+async function loadCategories() {
+    const result = await ApiClient.get('/api/category/list');
+    if (result && result.code === 200) {
+        const sel = document.getElementById('categoryId');
+        result.data.forEach(cat => {
+            const opt = document.createElement('option');
+            opt.value = cat.id;
+            opt.textContent = cat.name;
+            sel.appendChild(opt);
+        });
+    }
+}
+
+async function loadItems() {
+    const keyword = document.getElementById('keyword').value.trim();
+    const categoryId = document.getElementById('categoryId').value;
+    const startDate = document.getElementById('startDate').value;
+    const endDate = document.getElementById('endDate').value;
+
+    const result = await ApiClient.get('/api/lost-item/page', {
+        keyword, categoryId, startDate, endDate, status: 1,
+        page: currentPage, pageSize: pageSize
+    });
+
+    if (result && result.code === 200) {
+        renderItems(result.data.records);
+        renderPagination(result.data.total, result.data.totalPages, result.data.page);
+    }
+}
+
+function renderItems(items) {
+    const container = document.getElementById('itemsList');
+    if (!items || items.length === 0) {
+        container.innerHTML = '<div class="col-12 text-center py-5 text-muted">暂无数据</div>';
+        return;
+    }
+
+    container.innerHTML = items.map(item => `
+        <div class="col-lg-3 col-md-4 col-sm-6">
+            <a href="lost-detail.html?id=${item.id}" class="text-decoration-none">
+                <div class="item-card">
+                    <div class="item-img">
+                        ${item.images && item.images.length > 0
+                            ? `<img src="${item.images[0]}" alt="${item.itemName}">`
+                            : `<i class="bi bi-question-circle text-danger"></i>`}
+                    </div>
+                    <div class="item-body">
+                        <div class="item-title text-dark">${item.itemName}</div>
+                        <div class="item-meta">
+                            <span class="me-2"><i class="bi bi-geo-alt"></i>${item.lostLocation}</span>
+                            <span><i class="bi bi-calendar"></i>${item.lostDate}</span>
+                        </div>
+                        <div class="mt-2">
+                            <span class="status-badge ${getStatusClass(item.status)}">${item.statusText}</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>`
+    ).join('');
+}
+
+function renderPagination(total, totalPages, page) {
+    const pagination = new Pagination('pagination', {
+        currentPage: page, totalPages: totalPages, total: total,
+        onChange: (p) => { currentPage = p; loadItems(); }
+    });
+    pagination.render();
+}
+</script>
+</body>
+</html>

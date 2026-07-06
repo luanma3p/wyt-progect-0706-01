@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>匹配结果 - 校园失物招领</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top">
+    <div class="container">
+        <a class="navbar-brand" href="../index.html"><i class="bi bi-search-heart"></i> 校园失物招领</a>
+        <div class="collapse navbar-collapse" id="navbarNav"><ul class="navbar-nav ms-auto"></ul></div>
+    </div>
+</nav>
+
+<div class="container py-4">
+    <div class="text-center mb-4">
+        <h3><i class="bi bi-link-45deg"></i> 智能匹配结果</h3>
+        <p class="text-muted">系统根据物品特征自动匹配失物与招领信息</p>
+    </div>
+    <div id="matchResults">
+        <div class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+    </div>
+</div>
+
+<footer class="footer"><div class="container"><p class="mb-0">&copy; 2024 校园失物招领系统</p></div></footer>
+<div class="toast-container"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../assets/js/common.js"></script>
+<script>
+checkAuth();
+
+const lostItemId = getUrlParam('lostItemId');
+const foundItemId = getUrlParam('foundItemId');
+
+document.addEventListener('DOMContentLoaded', function() {
+    initNavbar();
+    loadMatches();
+});
+
+async function loadMatches() {
+    const container = document.getElementById('matchResults');
+    let result;
+
+    if (lostItemId) {
+        result = await ApiClient.get(`/api/match/check/${lostItemId}`);
+    } else if (foundItemId) {
+        result = await ApiClient.get(`/api/match/check-by-found/${foundItemId}`);
+    } else {
+        container.innerHTML = '<div class="text-center py-5 text-danger"><h4>参数错误</h4></div>';
+        return;
+    }
+
+    if (!result || result.code !== 200 || !result.data || result.data.length === 0) {
+        container.innerHTML = '<div class="card p-5 text-center"><i class="bi bi-emoji-frown" style="font-size:3rem;color:#adb5bd;"></i><h5 class="mt-3">暂未找到匹配信息</h5><p class="text-muted">请尝试发布更多物品特征信息以提高匹配精准度</p></div>';
+        return;
+    }
+
+    container.innerHTML = result.data.map(match => {
+        const scoreClass = match.matchScore >= 80 ? 'match-high' : match.matchScore >= 60 ? 'match-medium' : 'match-low';
+        const statusText = match.status === 1 ? '已确认' : match.status === 2 ? '已排除' : '待确认';
+        const statusColor = match.status === 1 ? 'text-success' : match.status === 2 ? 'text-danger' : 'text-warning';
+
+        return `
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-1 text-center">
+                        <div class="match-score-circle ${scoreClass}">${match.matchScore}</div>
+                        <small class="d-block mt-1">分</small>
+                    </div>
+                    <div class="col-md-3">
+                        <h6 class="mb-1"><i class="bi bi-question-circle text-danger"></i> 失物</h6>
+                        <a href="${lostItemId ? 'lost-detail.html' : 'lost-detail.html'}?id=${match.lostItemId}" class="text-decoration-none">${match.lostItemName}</a>
+                    </div>
+                    <div class="col-md-1 text-center">
+                        <i class="bi bi-arrow-left-right text-muted" style="font-size:1.5rem;"></i>
+                    </div>
+                    <div class="col-md-3">
+                        <h6 class="mb-1"><i class="bi bi-check-circle text-success"></i> 招领</h6>
+                        <a href="${foundItemId ? 'found-detail.html' : 'found-detail.html'}?id=${match.foundItemId}" class="text-decoration-none">${match.foundItemName}</a>
+                    </div>
+                    <div class="col-md-2">
+                        <small class="text-muted">${match.matchReason}</small>
+                    </div>
+                    <div class="col-md-2 text-center">
+                        <span class="${statusColor} fw-bold">${statusText}</span>
+                        ${match.status === 0 ? `
+                        <div class="mt-2">
+                            <button class="btn btn-sm btn-success me-1" onclick="confirmMatch(${match.id})"><i class="bi bi-check-lg"></i> 确认</button>
+                            <button class="btn btn-sm btn-outline-danger" onclick="rejectMatch(${match.id})"><i class="bi bi-x-lg"></i> 排除</button>
+                        </div>` : ''}
+                    </div>
+                </div>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+async function confirmMatch(id) {
+    const result = await ApiClient.put(`/api/match/${id}/confirm`);
+    if (result && result.code === 200) {
+        showToast('匹配确认成功');
+        loadMatches();
+    }
+}
+
+async function rejectMatch(id) {
+    const result = await ApiClient.put(`/api/match/${id}/reject`);
+    if (result && result.code === 200) {
+        showToast('已排除该匹配');
+        loadMatches();
+    }
+}
+</script>
+</body>
+</html>

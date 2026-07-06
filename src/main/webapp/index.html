@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>校园失物招领系统</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<!-- 导航栏 -->
+<nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top">
+    <div class="container">
+        <a class="navbar-brand" href="index.html">
+            <i class="bi bi-search-heart"></i> 校园失物招领
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto"></ul>
+        </div>
+    </div>
+</nav>
+
+<!-- 英雄区域 -->
+<section class="hero-section">
+    <div class="container">
+        <h1><i class="bi bi-search-heart"></i> 校园失物招领平台</h1>
+        <p class="mb-4">丢失了物品？或捡到了东西？来这里发布信息，我们一起帮你找到！</p>
+        <div class="search-box">
+            <i class="bi bi-search text-muted me-2"></i>
+            <input type="text" id="searchInput" placeholder="搜索失物或招领信息..." onkeydown="if(event.key==='Enter')search()">
+            <button class="btn btn-primary" onclick="search()"><i class="bi bi-search me-1"></i>搜索</button>
+        </div>
+    </div>
+</section>
+
+<!-- 分类导航 -->
+<section class="py-4">
+    <div class="container">
+        <div class="text-center" id="categoryTags">
+            <span class="category-tag active" data-id="" onclick="filterByCategory('')">全部</span>
+        </div>
+    </div>
+</section>
+
+<!-- 双栏内容 -->
+<section class="py-4">
+    <div class="container">
+        <div class="row g-4">
+            <!-- 最新失物 -->
+            <div class="col-lg-6">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="mb-0"><i class="bi bi-question-circle text-danger"></i> 最新失物</h5>
+                    <a href="pages/lost-list.html" class="btn btn-outline-danger btn-sm">查看全部 <i class="bi bi-arrow-right"></i></a>
+                </div>
+                <div id="lostItems" class="row g-3">
+                    <div class="col-12 text-center py-4 text-muted">加载中...</div>
+                </div>
+            </div>
+            <!-- 最新招领 -->
+            <div class="col-lg-6">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="mb-0"><i class="bi bi-check-circle text-success"></i> 最新招领</h5>
+                    <a href="pages/found-list.html" class="btn btn-outline-success btn-sm">查看全部 <i class="bi bi-arrow-right"></i></a>
+                </div>
+                <div id="foundItems" class="row g-3">
+                    <div class="col-12 text-center py-4 text-muted">加载中...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 统计与快捷操作 -->
+<section class="py-4 bg-white">
+    <div class="container">
+        <div class="row g-4 text-center">
+            <div class="col-md-3 col-6">
+                <div class="stat-card">
+                    <div class="stat-icon text-primary"><i class="bi bi-people"></i></div>
+                    <div class="stat-value" id="statUsers">0</div>
+                    <div class="stat-label">注册用户</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-card">
+                    <div class="stat-icon text-danger"><i class="bi bi-question-circle"></i></div>
+                    <div class="stat-value" id="statLost">0</div>
+                    <div class="stat-label">失物信息</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-card">
+                    <div class="stat-icon text-success"><i class="bi bi-check-circle"></i></div>
+                    <div class="stat-value" id="statFound">0</div>
+                    <div class="stat-label">招领信息</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-card">
+                    <div class="stat-icon text-warning"><i class="bi bi-link-45deg"></i></div>
+                    <div class="stat-value" id="statMatched">0</div>
+                    <div class="stat-label">成功匹配</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 快速发布 -->
+<section class="py-5">
+    <div class="container text-center">
+        <h3 class="mb-4">需要发布信息？</h3>
+        <div class="row justify-content-center g-4">
+            <div class="col-md-4">
+                <a href="pages/publish-lost.html" class="text-decoration-none">
+                    <div class="card p-4 h-100">
+                        <div class="text-danger mb-3" style="font-size: 3rem;"><i class="bi bi-question-circle"></i></div>
+                        <h5>我丢了东西</h5>
+                        <p class="text-muted">发布失物信息，让更多人帮你寻找</p>
+                        <span class="btn btn-danger">发布失物招领</span>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="pages/publish-found.html" class="text-decoration-none">
+                    <div class="card p-4 h-100">
+                        <div class="text-success mb-3" style="font-size: 3rem;"><i class="bi bi-check-circle"></i></div>
+                        <h5>我捡到了东西</h5>
+                        <p class="text-muted">发布招领信息，帮助失主找回物品</p>
+                        <span class="btn btn-success">发布招领信息</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 页脚 -->
+<footer class="footer">
+    <div class="container">
+        <p class="mb-0">&copy; 2024 校园失物招领系统 | 让每一件物品都能找到回家的路</p>
+    </div>
+</footer>
+
+<div class="toast-container"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/common.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    loadCategories();
+    loadLatestItems();
+    loadStats();
+});
+
+async function loadCategories() {
+    const result = await ApiClient.get('/api/category/list');
+    if (result && result.code === 200) {
+        const container = document.getElementById('categoryTags');
+        const tags = result.data.map(cat =>
+            `<span class="category-tag" data-id="${cat.id}" onclick="filterByCategory('${cat.id}')">${cat.name}</span>`
+        ).join('');
+        container.innerHTML = '<span class="category-tag active" data-id="" onclick="filterByCategory(\'\')">全部</span>' + tags;
+    }
+}
+
+function filterByCategory(categoryId) {
+    document.querySelectorAll('.category-tag').forEach(tag => tag.classList.remove('active'));
+    const activeTag = document.querySelector(`.category-tag[data-id="${categoryId}"]`);
+    if (activeTag) activeTag.classList.add('active');
+    loadLatestItems(categoryId);
+}
+
+async function loadLatestItems(categoryId) {
+    const params = { page: 1, pageSize: 6, status: 1 };
+    if (categoryId) params.categoryId = categoryId;
+
+    const [lostRes, foundRes] = await Promise.all([
+        ApiClient.get('/api/lost-item/page', params),
+        ApiClient.get('/api/found-item/page', params)
+    ]);
+
+    renderItems('lostItems', lostRes, 'lost', 'danger');
+    renderItems('foundItems', foundRes, 'found', 'success');
+}
+
+function renderItems(containerId, result, type, color) {
+    const container = document.getElementById(containerId);
+    if (!result || result.code !== 200 || !result.data || result.data.records.length === 0) {
+        container.innerHTML = '<div class="col-12 text-center py-4 text-muted">暂无数据</div>';
+        return;
+    }
+
+    const items = result.data.records;
+    container.innerHTML = items.map(item => {
+        const location = type === 'lost' ? item.lostLocation : item.foundLocation;
+        const date = type === 'lost' ? item.lostDate : item.foundDate;
+        const detailPage = type === 'lost' ? 'lost-detail.html' : 'found-detail.html';
+        const icon = type === 'lost' ? 'bi-question-circle' : 'bi-check-circle';
+
+        return `
+        <div class="col-md-6">
+            <a href="pages/${detailPage}?id=${item.id}" class="text-decoration-none">
+                <div class="item-card">
+                    <div class="item-img">
+                        ${item.images && item.images.length > 0
+                            ? `<img src="${item.images[0]}" alt="${item.itemName}">`
+                            : `<i class="bi ${icon} text-${color}"></i>`}
+                    </div>
+                    <div class="item-body">
+                        <div class="item-title text-dark">${item.itemName}</div>
+                        <div class="item-meta">
+                            <span class="me-2"><i class="bi bi-geo-alt"></i>${location}</span>
+                            <span><i class="bi bi-calendar"></i>${formatDate(date)}</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>`;
+    }).join('');
+}
+
+async function loadStats() {
+    const [lostRes, foundRes] = await Promise.all([
+        ApiClient.get('/api/lost-item/page', { page: 1, pageSize: 1, status: 1 }),
+        ApiClient.get('/api/found-item/page', { page: 1, pageSize: 1, status: 1 })
+    ]);
+
+    if (lostRes && lostRes.code === 200) {
+        document.getElementById('statLost').textContent = lostRes.data.total;
+    }
+    if (foundRes && foundRes.code === 200) {
+        document.getElementById('statFound').textContent = foundRes.data.total;
+    }
+}
+
+function search() {
+    const keyword = document.getElementById('searchInput').value.trim();
+    if (keyword) {
+        window.location.href = `pages/lost-list.html?keyword=${encodeURIComponent(keyword)}`;
+    }
+}
+</script>
+</body>
+</html>

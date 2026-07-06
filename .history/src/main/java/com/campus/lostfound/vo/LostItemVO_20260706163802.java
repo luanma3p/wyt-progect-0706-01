@@ -1,0 +1,58 @@
+package com.campus.lostfound.vo;
+
+import java.util.List;
+
+public class LostItemVO {
+    private Long id;
+    private Long userId;
+    private String username;
+    private Integer categoryId;
+    private String categoryName;
+    private String itemName;
+    private String description;
+    private String lostLocation;
+    private String lostDate;
+    private String contactInfo;
+    private Integer status;
+    private String statusText;
+    private String auditReason;
+    private Integer viewCount;
+    private List<String> images;
+    private String createdAt;
+    private String updatedAt;
+
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public Long getUserId() { return userId; }
+    public void setUserId(Long userId) { this.userId = userId; }
+    public String getUsername() { return username; }
+    public void setUsername(String username) { this.username = username; }
+    public Integer getCategoryId() { return categoryId; }
+    public void setCategoryId(Integer categoryId) { this.categoryId = categoryId; }
+    public String getCategoryName() { return categoryName; }
+    public void setCategoryName(String categoryName) { this.categoryName = categoryName; }
+    public String getItemName() { return itemName; }
+    public void setItemName(String itemName) { this.itemName = itemName; }
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
+    public String getLostLocation() { return lostLocation; }
+    public void setLostLocation(String lostLocation) { this.lostLocation = lostLocation; }
+    public String getLostDate() { return lostDate; }
+    public void setLostDate(String lostDate) { this.lostDate = lostDate; }
+    public String getContactInfo() { return contactInfo; }
+    public void setContactInfo(String contactInfo) { this.contactInfo = contactInfo; }
+    public Integer getStatus() { return status; }
+    public void setStatus(Integer status) { this.status = status; }
+    public String getStatusText() { return statusText; }
+    public void setStatusText(String statusText) { this.statusText = statusText; }
+    public String getAuditReason() { return auditReason; }
+    public void setAuditReason(String auditReason) { this.auditReason = auditReason; }
+    public Integer getViewCount() { return viewCount; }
+    public void setViewCount(Integer viewCount) { this.viewCount = viewCount; }
+    public List<String> getImages() { return images; }
+    public void setImages(List<String> images) { this.images = images; }
+    public String getCreatedAt() { return createdAt; }
+    public void setCreatedAt(String createdAt) { this.createdAt = createdAt; }
+    public String getUpdatedAt() { return updatedAt; }
+    public void setUpdatedAt(String updatedAt) { this.updatedAt = updatedAt; }
+}

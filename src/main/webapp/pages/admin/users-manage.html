@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户管理 - 管理后台</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <link rel="stylesheet" href="../../assets/css/admin.css">
+</head>
+<body>
+<div class="admin-layout">
+    <!-- 左侧边栏 -->
+    <aside class="admin-sidebar bg-white shadow-sm" id="adminSidebar" style="min-height: 100vh;"></aside>
+
+    <!-- 右侧内容区 -->
+    <main class="admin-main">
+        <h4 class="mb-4"><i class="bi bi-people text-primary me-2"></i>用户管理</h4>
+
+        <!-- 搜索栏 -->
+        <div class="card shadow-sm border-0 rounded-3 mb-4">
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-search"></i></span>
+                            <input type="text" class="form-control" id="searchKeyword" placeholder="搜索用户名或姓名..." onkeydown="if(event.key==='Enter')searchUsers()">
+                            <button class="btn btn-primary" onclick="searchUsers()">搜索</button>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" id="statusFilter" onchange="searchUsers()">
+                            <option value="">全部状态</option>
+                            <option value="1">正常</option>
+                            <option value="0">禁用</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 用户列表 -->
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>用户名</th>
+                            <th>真实姓名</th>
+                            <th>学号</th>
+                            <th>手机号</th>
+                            <th>邮箱</th>
+                            <th>状态</th>
+                            <th>注册时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="userTableBody">
+                        <tr><td colspan="9" class="text-center py-4 text-muted">加载中...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 分页 -->
+        <nav id="pagination" class="mt-4"></nav>
+    </main>
+</div>
+
+<div class="toast-container"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../../assets/js/common.js"></script>
+<script src="../../assets/js/admin.js"></script>
+<script>
+let currentPage = 1;
+
+document.addEventListener('DOMContentLoaded', function() {
+    if (!checkAdminAuth()) return;
+    initAdminSidebar();
+    loadUsers(1);
+});
+
+async function loadUsers(page) {
+    currentPage = page;
+    const keyword = document.getElementById('searchKeyword').value.trim();
+    const status = document.getElementById('statusFilter').value;
+
+    const params = { page, pageSize: 10 };
+    if (keyword) params.keyword = keyword;
+    if (status !== '') params.status = parseInt(status);
+
+    const result = await ApiClient.get('/api/admin/users', params);
+    if (result && result.code === 200) {
+        renderUsers(result.data);
+        renderPagination(result.data);
+    }
+}
+
+function renderUsers(pageData) {
+    const tbody = document.getElementById('userTableBody');
+    if (!pageData || !pageData.records || pageData.records.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" class="text-center py-4 text-muted">暂无用户数据</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = pageData.records.map(user => `
+        <tr>
+            <td>${user.id}</td>
+            <td>${escapeHtml(user.username)}</td>
+            <td>${escapeHtml(user.realName || '-')}</td>
+            <td>${escapeHtml(user.studentId || '-')}</td>
+            <td>${escapeHtml(user.phone || '-')}</td>
+            <td>${escapeHtml(user.email || '-')}</td>
+            <td>
+                <span class="badge ${user.status === 1 ? 'bg-success' : 'bg-danger'}">
+                    ${user.status === 1 ? '正常' : '禁用'}
+                </span>
+            </td>
+            <td><small>${formatDateTime(user.createdAt)}</small></td>
+            <td>
+                ${user.status === 1
+                    ? `<button class="btn btn-danger btn-sm" onclick="toggleUserStatus(${user.id}, 0)"><i class="bi bi-lock"></i> 禁用</button>`
+                    : `<button class="btn btn-success btn-sm" onclick="toggleUserStatus(${user.id}, 1)"><i class="bi bi-unlock"></i> 启用</button>`}
+            </td>
+        </tr>
+    `).join('');
+}
+
+function renderPagination(pageData) {
+    const nav = document.getElementById('pagination');
+    if (pageData.totalPages <= 1) {
+        nav.innerHTML = '';
+        return;
+    }
+
+    let html = '<ul class="pagination justify-content-center">';
+    html += `<li class="page-item ${currentPage <= 1 ? 'disabled' : ''}">
+        <a class="page-link" href="#" onclick="loadUsers(${currentPage - 1});return false;">上一页</a></li>`;
+
+    for (let i = 1; i <= pageData.totalPages; i++) {
+        html += `<li class="page-item ${i === currentPage ? 'active' : ''}">
+            <a class="page-link" href="#" onclick="loadUsers(${i});return false;">${i}</a></li>`;
+    }
+
+    html += `<li class="page-item ${currentPage >= pageData.totalPages ? 'disabled' : ''}">
+        <a class="page-link" href="#" onclick="loadUsers(${currentPage + 1});return false;">下一页</a></li>`;
+    html += '</ul>';
+    nav.innerHTML = html;
+}
+
+async function toggleUserStatus(id, newStatus) {
+    const actionText = newStatus === 1 ? '启用' : '禁用';
+    if (!confirm(`确认${actionText}该用户？`)) return;
+
+    const result = await ApiClient.put(`/api/admin/users/${id}/status`, { status: newStatus });
+    if (result && result.code === 200) {
+        showToast(`用户已${actionText}`, 'success');
+        loadUsers(currentPage);
+    } else if (result) {
+        showToast(result.message || '操作失败', 'error');
+    }
+}
+
+function searchUsers() {
+    loadUsers(1);
+}
+
+function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+</script>
+</body>
+</html>
