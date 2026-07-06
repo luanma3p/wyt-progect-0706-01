@@ -38,8 +38,11 @@
     </update>
 
     <update id="updateStatus">
-        UPDATE lost_item SET status = #{status}
-        <if test="status == 2">, audit_time = NOW()</if>
+        UPDATE lost_item SET status = #{status} WHERE id = #{id}
+    </update>
+
+    <update id="updateAudit">
+        UPDATE lost_item SET status = #{status}, auditor_id = #{auditorId}, audit_time = NOW(), audit_reason = #{auditReason}
         WHERE id = #{id}
     </update>
 

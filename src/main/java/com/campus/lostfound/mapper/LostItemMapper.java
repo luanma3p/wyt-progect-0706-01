@@ -17,6 +17,7 @@ public interface LostItemMapper {
     int insert(LostItem item);
     int updateById(LostItem item);
     int updateStatus(@Param("id") Long id, @Param("status") Integer status);
+    int updateAudit(@Param("id") Long id, @Param("status") Integer status, @Param("auditorId") Long auditorId, @Param("auditReason") String auditReason);
     int incrementViewCount(Long id);
     LostItem selectById(Long id);
     List<LostItem> selectByPage(@Param("keyword") String keyword, @Param("categoryId") Integer categoryId,

@@ -36,4 +36,8 @@
     <select id="countMatched" resultType="long">
         SELECT COUNT(*) FROM match_record WHERE status = 1
     </select>
+
+    <select id="countByPair" resultType="int">
+        SELECT COUNT(*) FROM match_record WHERE lost_item_id = #{lostItemId} AND found_item_id = #{foundItemId}
+    </select>
 </mapper>

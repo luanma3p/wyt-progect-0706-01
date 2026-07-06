@@ -41,6 +41,11 @@
         UPDATE found_item SET status = #{status} WHERE id = #{id}
     </update>
 
+    <update id="updateAudit">
+        UPDATE found_item SET status = #{status}, auditor_id = #{auditorId}, audit_time = NOW(), audit_reason = #{auditReason}
+        WHERE id = #{id}
+    </update>
+
     <update id="incrementViewCount">
         UPDATE found_item SET view_count = view_count + 1 WHERE id = #{id}
     </update>

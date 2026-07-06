@@ -148,6 +148,9 @@ function initNavbar() {
                 <li><a class="dropdown-item" href="/lost-found/pages/publish-found.html"><i class="bi bi-check-circle"></i> 发布招领</a></li>
             </ul>
         </li>
+        ${isAdmin ? `
+        <li class="nav-item"><a class="nav-link" href="/lost-found/pages/admin/dashboard.html"><i class="bi bi-shield-lock"></i> 管理后台</a></li>
+        ` : ''}
         <li class="nav-item dropdown">
             <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
                 <i class="bi bi-person-circle"></i> ${user ? user.username : '用户'}

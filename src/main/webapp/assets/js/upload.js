@@ -6,7 +6,7 @@ class ImageUploader {
     constructor(containerId, options = {}) {
         this.container = document.getElementById(containerId);
         this.maxFiles = options.maxFiles || 5;
-        this.maxSize = options.maxSize || 2 * 1024 * 1024; // 2MB
+        this.maxSize = options.maxSize || 5 * 1024 * 1024; // 5MB
         this.acceptTypes = options.acceptTypes || ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
         this.uploadedUrls = [];
         this.uploading = false;
@@ -28,7 +28,7 @@ class ImageUploader {
                            accept="image/jpeg,image/png,image/gif,image/webp"
                            multiple hidden>
                 </label>
-                <small class="text-muted d-block mt-2">支持 JPG/PNG/GIF/WebP，单张不超过2MB，最多${this.maxFiles}张</small>
+                <small class="text-muted d-block mt-2">支持 JPG/PNG/GIF/WebP，单张不超过5MB，最多${this.maxFiles}张</small>
                 <div class="upload-progress mt-2 d-none" id="${this.container.id}-progress">
                     <div class="progress" style="height: 5px;">
                         <div class="progress-bar progress-bar-striped progress-bar-animated" style="width: 0%"></div>
@@ -56,7 +56,7 @@ class ImageUploader {
                 return;
             }
             if (file.size > this.maxSize) {
-                showToast('文件过大: ' + file.name + ' (超过2MB)', 'warning');
+                showToast('文件过大: ' + file.name + ' (超过5MB)', 'warning');
                 return;
             }
             this.uploadFile(file);

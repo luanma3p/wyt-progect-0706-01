@@ -17,6 +17,7 @@ public interface FoundItemMapper {
     int insert(FoundItem item);
     int updateById(FoundItem item);
     int updateStatus(@Param("id") Long id, @Param("status") Integer status);
+    int updateAudit(@Param("id") Long id, @Param("status") Integer status, @Param("auditorId") Long auditorId, @Param("auditReason") String auditReason);
     int incrementViewCount(Long id);
     FoundItem selectById(Long id);
     List<FoundItem> selectByPage(@Param("keyword") String keyword, @Param("categoryId") Integer categoryId,

@@ -1,11 +1,3 @@
-/*
- * @Author: 王雅婷 1730884267@qq.com
- * @Date: 2026-07-06 16:47:00
- * @LastEditors: 王雅婷 1730884267@qq.com
- * @LastEditTime: 2026-07-06 16:47:03
- * @FilePath: \wyt-progect-0706-01\src\main\java\com\campus\lostfound\service\admin\AuditService.java
- * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
- */
 package com.campus.lostfound.service.admin;
 
 import com.campus.lostfound.common.BusinessException;
@@ -15,9 +7,7 @@ import com.campus.lostfound.entity.FoundItem;
 import com.campus.lostfound.mapper.LostItemMapper;
 import com.campus.lostfound.mapper.FoundItemMapper;
 import com.campus.lostfound.mapper.AuditLogMapper;
-import com.campus.lostfound.mapper.MatchRecordMapper;
 import com.campus.lostfound.service.MatchService;
-import com.campus.lostfound.util.MatchUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -53,12 +43,8 @@ public class AuditService {
         }
 
         int newStatus = action == 1 ? 1 : 3;
-        lostItemMapper.updateStatus(itemId, newStatus);
-        lostItemMapper.updateById(item);
-        item.setStatus(newStatus);
-        item.setAuditorId(adminId);
-        item.setAuditTime(new Date());
-        item.setAuditReason(reason);
+        // Bug 5: 先设置审核字段，再通过 updateAudit 一次性持久化
+        lostItemMapper.updateAudit(itemId, newStatus, adminId, reason);
 
         AuditLog log = new AuditLog();
         log.setAdminId(adminId);
@@ -85,12 +71,8 @@ public class AuditService {
         }
 
         int newStatus = action == 1 ? 1 : 3;
-        foundItemMapper.updateStatus(itemId, newStatus);
-        foundItemMapper.updateById(item);
-        item.setStatus(newStatus);
-        item.setAuditorId(adminId);
-        item.setAuditTime(new Date());
-        item.setAuditReason(reason);
+        // Bug 5: 先设置审核字段，再通过 updateAudit 一次性持久化
+        foundItemMapper.updateAudit(itemId, newStatus, adminId, reason);
 
         AuditLog log = new AuditLog();
         log.setAdminId(adminId);

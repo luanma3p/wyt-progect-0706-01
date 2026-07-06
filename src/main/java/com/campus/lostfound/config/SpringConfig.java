@@ -4,16 +4,19 @@ import com.zaxxer.hikari.HikariDataSource;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.ComponentScan.Filter;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.stereotype.Controller;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 import javax.sql.DataSource;
 
 @Configuration
-@ComponentScan(basePackages = {"com.campus.lostfound"})
+@ComponentScan(basePackages = {"com.campus.lostfound"},
+        excludeFilters = @Filter(Controller.class))
 @EnableTransactionManagement
 @PropertySource("classpath:jdbc.properties")
 public class SpringConfig {

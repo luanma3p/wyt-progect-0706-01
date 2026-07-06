@@ -20,4 +20,5 @@ public interface MatchRecordMapper {
     List<MatchRecord> selectByFoundItem(@Param("foundItemId") Long foundItemId);
     MatchRecord selectById(Long id);
     long countMatched();
+    int countByPair(@Param("lostItemId") Long lostItemId, @Param("foundItemId") Long foundItemId);
 }

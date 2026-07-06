@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.lostfound.mapper.MatchRecordMapper">
+
+    <resultMap id="matchMap" type="com.campus.lostfound.entity.MatchRecord">
+        <id property="id" column="id"/>
+        <result property="lostItemId" column="lost_item_id"/>
+        <result property="foundItemId" column="found_item_id"/>
+        <result property="matchScore" column="match_score"/>
+        <result property="matchReason" column="match_reason"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO match_record (lost_item_id, found_item_id, match_score, match_reason, status)
+        VALUES (#{lostItemId}, #{foundItemId}, #{matchScore}, #{matchReason}, 0)
+    </insert>
+
+    <update id="updateStatus">
+        UPDATE match_record SET status = #{status} WHERE id = #{id}
+    </update>
+
+    <select id="selectByLostItem" resultMap="matchMap">
+        SELECT * FROM match_record WHERE lost_item_id = #{lostItemId} ORDER BY match_score DESC
+    </select>
+
+    <select id="selectByFoundItem" resultMap="matchMap">
+        SELECT * FROM match_record WHERE found_item_id = #{foundItemId} ORDER BY match_score DESC
+    </select>
+
+    <select id="selectById" resultMap="matchMap">
+        SELECT * FROM match_record WHERE id = #{id}
+    </select>
+
+    <select id="countMatched" resultType="long">
+        SELECT COUNT(*) FROM match_record WHERE status = 1
+    </select>
+
+    <select id="countByPair" resultType="int">
+        SELECT COUNT(*) FROM match_record WHERE lost_item_id = #{lostItemId} AND found_item_id = #{foundItemId}
+    </select>
+</mapper>

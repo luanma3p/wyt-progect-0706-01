@@ -225,9 +225,10 @@ function renderItems(containerId, result, type, color) {
 }
 
 async function loadStats() {
-    const [lostRes, foundRes] = await Promise.all([
+    const [lostRes, foundRes, statsRes] = await Promise.all([
         ApiClient.get('/api/lost-item/page', { page: 1, pageSize: 1, status: 1 }),
-        ApiClient.get('/api/found-item/page', { page: 1, pageSize: 1, status: 1 })
+        ApiClient.get('/api/found-item/page', { page: 1, pageSize: 1, status: 1 }),
+        ApiClient.get('/api/home/stats')
     ]);
 
     if (lostRes && lostRes.code === 200) {
@@ -236,12 +237,18 @@ async function loadStats() {
     if (foundRes && foundRes.code === 200) {
         document.getElementById('statFound').textContent = foundRes.data.total;
     }
+    // Bug 9: 从统计接口获取用户数和匹配数
+    if (statsRes && statsRes.code === 200) {
+        document.getElementById('statUsers').textContent = statsRes.data.userCount || 0;
+        document.getElementById('statMatched').textContent = statsRes.data.matchedCount || 0;
+    }
 }
 
 function search() {
     const keyword = document.getElementById('searchInput').value.trim();
     if (keyword) {
-        window.location.href = `pages/lost-list.html?keyword=${encodeURIComponent(keyword)}`;
+        // Bug 10: 跳转到搜索结果页，同时搜索失物和招领
+        window.location.href = `pages/search.html?keyword=${encodeURIComponent(keyword)}`;
     }
 }
 </script>

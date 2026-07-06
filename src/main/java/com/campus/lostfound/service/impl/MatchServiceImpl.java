@@ -45,6 +45,11 @@ public class MatchServiceImpl implements MatchService {
         for (FoundItem foundItem : foundItems) {
             double score = MatchUtil.calculateMatchScore(lostItem, foundItem);
             if (score >= 60) {
+                // Bug 6: 插入前检查是否已存在相同配对
+                if (matchRecordMapper.countByPair(lostItemId, foundItem.getId()) > 0) {
+                    continue;
+                }
+
                 MatchRecord record = new MatchRecord();
                 record.setLostItemId(lostItemId);
                 record.setFoundItemId(foundItem.getId());
@@ -69,6 +74,7 @@ public class MatchServiceImpl implements MatchService {
     }
 
     @Override
+    @Transactional  // Bug 8: 添加事务保护
     public List<MatchResultVO> checkByFoundItem(Long foundItemId) {
         FoundItem foundItem = foundItemMapper.selectById(foundItemId);
         if (foundItem == null) {
@@ -82,6 +88,11 @@ public class MatchServiceImpl implements MatchService {
         for (LostItem lostItem : lostItems) {
             double score = MatchUtil.calculateMatchScore(lostItem, foundItem);
             if (score >= 60) {
+                // Bug 6: 插入前检查是否已存在相同配对
+                if (matchRecordMapper.countByPair(lostItem.getId(), foundItemId) > 0) {
+                    continue;
+                }
+
                 MatchRecord record = new MatchRecord();
                 record.setLostItemId(lostItem.getId());
                 record.setFoundItemId(foundItemId);
@@ -108,12 +119,22 @@ public class MatchServiceImpl implements MatchService {
     @Override
     @Transactional
     public void confirmMatch(Long matchId) {
+        // Bug 16: 验证匹配记录是否存在
+        MatchRecord record = matchRecordMapper.selectById(matchId);
+        if (record == null) {
+            throw new BusinessException("匹配记录不存在");
+        }
         matchRecordMapper.updateStatus(matchId, 1);
     }
 
     @Override
     @Transactional
     public void rejectMatch(Long matchId) {
+        // Bug 16: 验证匹配记录是否存在
+        MatchRecord record = matchRecordMapper.selectById(matchId);
+        if (record == null) {
+            throw new BusinessException("匹配记录不存在");
+        }
         matchRecordMapper.updateStatus(matchId, 2);
     }
 }
