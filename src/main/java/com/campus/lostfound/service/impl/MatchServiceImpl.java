@@ -119,12 +119,13 @@ public class MatchServiceImpl implements MatchService {
     @Override
     @Transactional
     public void confirmMatch(Long matchId) {
-        // Bug 16: 验证匹配记录是否存在
         MatchRecord record = matchRecordMapper.selectById(matchId);
         if (record == null) {
             throw new BusinessException("匹配记录不存在");
         }
         matchRecordMapper.updateStatus(matchId, 1);
+        lostItemMapper.updateStatus(record.getLostItemId(), 2);
+        foundItemMapper.updateStatus(record.getFoundItemId(), 2);
     }
 
     @Override

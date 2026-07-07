@@ -17,6 +17,10 @@
     </insert>
 
     <select id="selectByAdmin" resultMap="auditLogMap">
-        SELECT * FROM audit_log WHERE admin_id = #{adminId} ORDER BY created_at DESC LIMIT 100
+        SELECT * FROM audit_log WHERE admin_id = #{adminId} ORDER BY created_at DESC LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countByAdmin" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM audit_log WHERE admin_id = #{adminId}
     </select>
 </mapper>

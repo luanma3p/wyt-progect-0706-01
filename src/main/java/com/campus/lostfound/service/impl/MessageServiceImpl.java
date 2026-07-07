@@ -1,9 +1,21 @@
+/*
+ * @Author: error: error: git config user.name & please set dead value or install git && error: git config user.email & please set dead value or install git & please set dead value or install git
+ * @Date: 2026-07-06 16:44:27
+ * @LastEditors: error: error: git config user.name & please set dead value or install git && error: git config user.email & please set dead value or install git & please set dead value or install git
+ * @LastEditTime: 2026-07-07 16:03:14
+ * @FilePath: \wyt-progect-0706-01\src\main\java\com\campus\lostfound\service\impl\MessageServiceImpl.java
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ */
 package com.campus.lostfound.service.impl;
 
 import com.campus.lostfound.common.BusinessException;
 import com.campus.lostfound.common.PageResult;
+import com.campus.lostfound.entity.FoundItem;
+import com.campus.lostfound.entity.LostItem;
 import com.campus.lostfound.entity.Message;
 import com.campus.lostfound.entity.User;
+import com.campus.lostfound.mapper.FoundItemMapper;
+import com.campus.lostfound.mapper.LostItemMapper;
 import com.campus.lostfound.mapper.MessageMapper;
 import com.campus.lostfound.mapper.UserMapper;
 import com.campus.lostfound.service.MessageService;
@@ -23,14 +35,32 @@ public class MessageServiceImpl implements MessageService {
     private MessageMapper messageMapper;
     @Autowired
     private UserMapper userMapper;
+    @Autowired
+    private LostItemMapper lostItemMapper;
+    @Autowired
+    private FoundItemMapper foundItemMapper;
 
     @Override
     @Transactional
     public MessageVO create(Integer itemType, Long itemId, Long fromUserId, String content) {
+        Long toUserId = null;
+        if (itemType == 1) {
+            LostItem lostItem = lostItemMapper.selectById(itemId);
+            if (lostItem != null) {
+                toUserId = lostItem.getUserId();
+            }
+        } else if (itemType == 2) {
+            FoundItem foundItem = foundItemMapper.selectById(itemId);
+            if (foundItem != null) {
+                toUserId = foundItem.getUserId();
+            }
+        }
+
         Message msg = new Message();
         msg.setItemType(itemType);
         msg.setItemId(itemId);
         msg.setFromUserId(fromUserId);
+        msg.setToUserId(toUserId);
         msg.setContent(content);
         messageMapper.insert(msg);
         return convertToVO(msg);

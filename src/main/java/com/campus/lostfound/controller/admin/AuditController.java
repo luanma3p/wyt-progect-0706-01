@@ -4,6 +4,7 @@ import com.campus.lostfound.common.BusinessException;
 import com.campus.lostfound.common.PageResult;
 import com.campus.lostfound.common.Result;
 import com.campus.lostfound.common.ResultCode;
+import com.campus.lostfound.entity.AuditLog;
 import com.campus.lostfound.entity.LostItem;
 import com.campus.lostfound.entity.FoundItem;
 import com.campus.lostfound.mapper.AuditLogMapper;
@@ -95,9 +96,16 @@ public class AuditController {
      * 查看审核日志
      */
     @GetMapping("/log")
-    public Result<?> getAuditLog(HttpServletRequest request) {
+    public Result<?> getAuditLog(
+            HttpServletRequest request,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int pageSize) {
         Long adminId = (Long) request.getAttribute("adminId");
-        return Result.success(auditLogMapper.selectByAdmin(adminId));
+        int offset = (page - 1) * pageSize;
+        List<AuditLog> records = auditLogMapper.selectByAdmin(adminId, offset, pageSize);
+        long total = auditLogMapper.countByAdmin(adminId);
+        PageResult<AuditLog> pageResult = new PageResult<>(records, total, page, pageSize);
+        return Result.success(pageResult);
     }
 
     public static class AuditRequest {
